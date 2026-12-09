@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/pin_dialog_message"
+        android:textColor="@color/kiosk_text_dim"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/pinInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:autofillHints=""
+        android:hint="@string/pin_dialog_hint"
+        android:importantForAutofill="no"
+        android:inputType="numberPassword"
+        android:maxLength="6"
+        android:textColor="@color/kiosk_text"
+        android:textSize="18sp"
+        tools:ignore="LabelFor,textFields" />
+
+    <TextView
+        android:id="@+id/pinError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/pin_dialog_error"
+        android:textColor="@color/kiosk_warning"
+        android:textSize="13sp"
+        android:visibility="gone" />
+</LinearLayout>
