@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kiosk_bg">#FF10141E</color>
+    <!-- 앱 아이콘(Adaptive Icon) 배경: 로고가 잘 보이도록 흰색 -->
+    <color name="launcher_background">#FFFFFFFF</color>
+    <color name="kiosk_surface">#FF1C2233</color>
+    <color name="kiosk_accent">#FF4C8DFF</color>
+    <color name="kiosk_text">#FFEAF0FF</color>
+    <color name="kiosk_text_dim">#FF93A0BC</color>
+    <color name="kiosk_warning">#FFFFB020</color>
+    <color name="kiosk_tile_default">#FF2B3245</color>
+
+    <color name="chat_user_bubble">#FF1E5FD9</color>
+    <color name="chat_ai_bubble">#FF232A3A</color>
+    <color name="chat_notice_bubble">#FF3A2A18</color>
+</resources>

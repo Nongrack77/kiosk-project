@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Claude 스타일 12방향 방사형 선버스트 심볼 (24dp, 단색 → ImageView tint 로 대비색 적용)
+     120° 간격의 바깥 그룹 × 4개 광선(0·30·60·90°) = 12방향 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="0">
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="0">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="30">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="60">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="90">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+    </group>
+
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="120">
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="0">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="30">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="60">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="90">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+    </group>
+
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="240">
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="0">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="30">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="60">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+
+        <group
+            android:pivotX="12"
+            android:pivotY="12"
+            android:rotation="90">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,2.5 L12.62,9.3 L12,10.0 L11.38,9.3 Z" />
+        </group>
+    </group>
+</vector>

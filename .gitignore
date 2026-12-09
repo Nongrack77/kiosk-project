@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+/keystore/
+qr-provisioning/output/
+__pycache__/
+*.pyc
+hs_err_pid*.log
+replay_pid*.log

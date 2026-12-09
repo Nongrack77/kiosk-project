@@ -1,0 +1,14 @@
+{
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME": "com.company.streamdeckkiosk/.KioskDeviceAdminReceiver",
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION": "{{APK_URL}}",
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM": "{{APK_CHECKSUM}}",
+  "android.app.extra.PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED": true,
+  "android.app.extra.PROVISIONING_SKIP_ENCRYPTION": false,
+  "android.app.extra.PROVISIONING_SKIP_EDUCATION_SCREENS": true,
+  "android.app.extra.PROVISIONING_MODE": "android.app.extra.PROVISIONING_MODE_FULLY_MANAGED_DEVICE",
+  "android.app.extra.PROVISIONING_USE_MOBILE_DATA": false,
+  "android.app.extra.PROVISIONING_WIFI_SSID": "{{WIFI_SSID}}",
+  "android.app.extra.PROVISIONING_WIFI_PASSWORD": "{{WIFI_PASSWORD}}",
+  "android.app.extra.PROVISIONING_WIFI_SECURITY_TYPE": "{{WIFI_SECURITY_TYPE}}",
+  "android.app.extra.PROVISIONING_WIFI_HIDDEN": "{{WIFI_HIDDEN}}"
+}
