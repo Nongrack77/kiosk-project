@@ -1,0 +1,205 @@
+package com.company.streamdeckkiosk.policy
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
+import android.os.UserManager
+import android.util.Log
+import com.company.streamdeckkiosk.KioskDeviceAdminReceiver
+import com.company.streamdeckkiosk.MainActivity
+import com.company.streamdeckkiosk.data.KioskConfig
+import com.company.streamdeckkiosk.util.AppLauncher
+
+/**
+ * Device Owner 권한으로 키오스크 정책(잠금 태스크, 상단바 차단, 시스템 제한)을 적용/해제한다.
+ *
+ * QR 프로비저닝으로 이 앱이 Device Owner가 되면 아래 정책이 OS 레벨에서 동작한다.
+ * Device Owner가 아니면(일반 APK로만 설치한 경우) 정책 호출은 조용히 무시되고,
+ * 앱은 '홈 런처 + 전체 화면' 수준으로만 동작한다.
+ */
+class KioskPolicyManager(context: Context) {
+
+    private val appContext: Context = context.applicationContext
+    private val devicePolicyManager: DevicePolicyManager =
+        appContext.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+    private val adminComponent = ComponentName(appContext, KioskDeviceAdminReceiver::class.java)
+
+    /** 이 앱이 Device Owner인가. */
+    val isDeviceOwner: Boolean
+        get() = runCatching { devicePolicyManager.isDeviceOwnerApp(appContext.packageName) }
+            .getOrDefault(false)
+
+    /** 기기 관리자(레거시)로 활성화되어 있는가. */
+    val isDeviceAdminActive: Boolean
+        get() = runCatching { devicePolicyManager.isAdminActive(adminComponent) }
+            .getOrDefault(false)
+
+    /** 잠금 태스크에서 허용할 패키지: 이 앱 + 슬롯에 등록된 앱(설치된 것만). */
+    fun lockTaskPackages(config: KioskConfig): List<String> {
+        val candidates = ArrayList<String>()
+        candidates.add(appContext.packageName)
+        candidates.addAll(config.allowedPackages())
+        return candidates
+            .distinct()
+            .filter { AppLauncher.isInstalled(appContext, it) }
+    }
+
+    /**
+     * Device Owner 정책을 적용한다. 잠금 태스크 허용 목록, 상단바 차단,
+     * 안전모드·초기화·앱 제어 차단, 계정 변경 차단, 홈 앱 고정을 설정한다.
+     */
+    fun applyPolicies(config: KioskConfig): Boolean {
+        if (!isDeviceOwner) return false
+
+        updateLockTaskPackages(config)
+
+        runCatching { devicePolicyManager.setStatusBarDisabled(adminComponent, true) }
+            .onFailure { Log.w(TAG, "상태 표시줄 비활성화 실패", it) }
+
+        HARDENING_RESTRICTIONS.forEach { restriction ->
+            runCatching { devicePolicyManager.addUserRestriction(adminComponent, restriction) }
+                .onFailure { Log.w(TAG, "사용자 제한 적용 실패: $restriction", it) }
+        }
+
+        applyAccountRestriction(config.options.blockAccountChanges)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching {
+                // 잠금 태스크 중 홈·최근 앱·알림·전원 메뉴 등 시스템 기능을 모두 막는다.
+                devicePolicyManager.setLockTaskFeatures(
+                    adminComponent,
+                    DevicePolicyManager.LOCK_TASK_FEATURE_NONE
+                )
+            }.onFailure { Log.w(TAG, "잠금 태스크 기능 설정 실패", it) }
+        }
+
+        runCatching {
+            devicePolicyManager.addPersistentPreferredActivity(
+                adminComponent,
+                homeIntentFilter(),
+                ComponentName(appContext, MainActivity::class.java)
+            )
+        }.onFailure { Log.w(TAG, "홈 앱 고정 실패", it) }
+
+        return true
+    }
+
+    /**
+     * 슬롯에 등록된 앱 목록만 잠금 태스크 허용 목록으로 갱신한다.
+     * (관리자 화면에서 앱을 바꿨을 때, 잠금을 풀지 않고 목록만 갱신하는 용도)
+     */
+    fun updateLockTaskPackages(config: KioskConfig): Boolean {
+        if (!isDeviceOwner) return false
+        val packages = lockTaskPackages(config)
+        return runCatching {
+            devicePolicyManager.setLockTaskPackages(adminComponent, packages.toTypedArray())
+            true
+        }.onFailure { Log.w(TAG, "잠금 태스크 허용 목록 설정 실패", it) }
+            .getOrDefault(false)
+    }
+
+    /**
+     * 계정 추가·삭제 차단(DISALLOW_MODIFY_ACCOUNTS)만 따로 켜고 끈다.
+     * 회사 Google 계정을 새로 로그인할 때는 잠시 끄고, 로그인 후 다시 켠다.
+     */
+    fun applyAccountRestriction(blocked: Boolean): Boolean {
+        if (!isDeviceOwner) return false
+        return runCatching {
+            if (blocked) {
+                devicePolicyManager.addUserRestriction(
+                    adminComponent,
+                    UserManager.DISALLOW_MODIFY_ACCOUNTS
+                )
+            } else {
+                devicePolicyManager.clearUserRestriction(
+                    adminComponent,
+                    UserManager.DISALLOW_MODIFY_ACCOUNTS
+                )
+            }
+            true
+        }.onFailure { Log.w(TAG, "계정 변경 제한 적용 실패", it) }
+            .getOrDefault(false)
+    }
+
+    /** 현재 계정 변경 차단이 걸려 있는지. */
+    fun isAccountRestricted(): Boolean = runCatching {
+        devicePolicyManager.getUserRestrictions(adminComponent)
+            .getBoolean(UserManager.DISALLOW_MODIFY_ACCOUNTS, false)
+    }.getOrDefault(false)
+
+    /** 키오스크 시작: 정책을 적용하고 잠금 태스크로 들어간다. */
+    fun enterKiosk(activity: Activity, config: KioskConfig) {
+        if (!isDeviceOwner) return
+        applyPolicies(config)
+        if (!isInLockTask(activity)) {
+            runCatching { activity.startLockTask() }
+                .onFailure { Log.w(TAG, "잠금 태스크 시작 실패", it) }
+        }
+    }
+
+    /** 잠금 태스크만 해제한다(정책은 유지). */
+    fun exitLockTask(activity: Activity) {
+        if (isInLockTask(activity)) {
+            runCatching { activity.stopLockTask() }
+                .onFailure { Log.w(TAG, "잠금 태스크 해제 실패", it) }
+        }
+    }
+
+    /** 관리자 설정 화면 진입: 잠금을 풀고 상단바를 되살린다(정책은 그대로). */
+    fun prepareForAdmin(activity: Activity) {
+        exitLockTask(activity)
+        if (!isDeviceOwner) return
+        runCatching { devicePolicyManager.setStatusBarDisabled(adminComponent, false) }
+    }
+
+    /** 키오스크 일시 종료: 잠금·정책을 모두 풀어 일반 태블릿처럼 쓸 수 있게 한다. */
+    fun releaseKiosk(activity: Activity) {
+        exitLockTask(activity)
+        if (!isDeviceOwner) return
+
+        runCatching { devicePolicyManager.setStatusBarDisabled(adminComponent, false) }
+        (HARDENING_RESTRICTIONS + UserManager.DISALLOW_MODIFY_ACCOUNTS).forEach { restriction ->
+            runCatching { devicePolicyManager.clearUserRestriction(adminComponent, restriction) }
+        }
+        runCatching { devicePolicyManager.setLockTaskPackages(adminComponent, emptyArray()) }
+        runCatching {
+            devicePolicyManager.clearPackagePersistentPreferredActivities(
+                adminComponent,
+                appContext.packageName
+            )
+        }
+    }
+
+    fun isInLockTask(activity: Activity): Boolean {
+        val activityManager =
+            activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        return activityManager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+    }
+
+    private fun homeIntentFilter(): IntentFilter {
+        val filter = IntentFilter(Intent.ACTION_MAIN)
+        filter.addCategory(Intent.CATEGORY_HOME)
+        filter.addCategory(Intent.CATEGORY_DEFAULT)
+        return filter
+    }
+
+    companion object {
+        private const val TAG = "KioskPolicyManager"
+
+        /**
+         * 강제 종료·우회를 막는 기본 시스템 제한.
+         * DISALLOW_MODIFY_ACCOUNTS 는 관리자 토글로 따로 켜고 끈다.
+         */
+        val HARDENING_RESTRICTIONS: List<String> = listOf(
+            UserManager.DISALLOW_SAFE_BOOT,
+            UserManager.DISALLOW_FACTORY_RESET,
+            UserManager.DISALLOW_APPS_CONTROL,
+            UserManager.DISALLOW_UNINSTALL_APPS,
+        )
+    }
+}

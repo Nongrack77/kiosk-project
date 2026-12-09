@@ -1,0 +1,396 @@
+# Kdind Kiosk (사내 태블릿 50대 배포판)
+
+> 앱 라벨(홈 화면·설정에 보이는 이름): **Kdind Kiosk** · 앱 아이콘: KD Ind. 로고(흰 배경)
+
+Android 태블릿을 **스트림덱(Elgato Stream Deck) 스타일 런처**로 바꿔, 등록한 앱만 쓰도록 잠그는 사내 전용 앱입니다.
+플레이스토어에 올리지 않고 **QR 프로비저닝(Device Owner + Lock Task Mode)** 으로 50대를 일괄 세팅합니다.
+
+| 항목 | 값 |
+|---|---|
+| 패키지명 | `com.company.streamdeckkiosk` |
+| 관리자 컴포넌트 | `com.company.streamdeckkiosk/.KioskDeviceAdminReceiver` |
+| minSdk / targetSdk / compileSdk | 26 / 34 / 34 |
+| 언어 / 빌드 | Kotlin · Gradle Kotlin DSL (AGP 8.5.2, Gradle 8.7, JDK 17) |
+| 초기 관리자 PIN | `261102` (관리자 설정에서 변경) |
+| 화면 방향 | `fullSensor` (가로·세로 자동 회전) |
+| 그리드 | 1×1 ~ 3×3 (행 1~3, 열 1~3 자유 조합) |
+
+---
+
+## 1. 무엇이 들어 있나
+
+### 키오스크 기능
+- **스트림덱 런처**: 행×열 그리드에 등록한 앱(또는 내장 AI 채팅) 타일 표시. 아이콘·이름·배경색 지정.
+- **OS 레벨 잠금**: 홈 이동, 최근 앱, 상단바(알림창), 설정 진입, 앱 강제 종료·삭제 차단.
+  - `startLockTask()` + `setLockTaskPackages()` + `setStatusBarDisabled(true)`
+  - `DISALLOW_SAFE_BOOT`, `DISALLOW_FACTORY_RESET`, `DISALLOW_APPS_CONTROL`, `DISALLOW_UNINSTALL_APPS`
+  - 이 앱을 영구 기본 홈(`addPersistentPreferredActivity`)으로 고정
+- **관리자 히든 잠금 해제**: 화면 **오른쪽 위 모서리 80dp 이내를 3초 안에 5번 연속 터치** → PIN 입력 → 관리자 설정.
+- **부팅 시 자동 실행**: `BootCompletedReceiver` (BOOT_COMPLETED / MY_PACKAGE_REPLACED).
+- **무조작 자동 복귀**: 키오스크 화면을 벗어난 뒤 설정한 시간(기본 3분)이 지나면 자동 복귀.
+- **플로팅 홈 버튼**: 허용 앱 위에 작은 원형 버튼. 끌어서 옮기고, 탭하면 키오스크로 복귀.
+- **설정 JSON 내보내기/불러오기**: 50대 일괄 세팅용. PIN은 파일에 포함되지 않습니다.
+- **화면 꺼짐 방지** 옵션.
+- **계정 고정**: `DISALLOW_MODIFY_ACCOUNTS` 토글로 개인 계정 추가·회사 계정 삭제 차단.
+
+### 내장 AI DLP 채팅
+- **멀티 프로바이더**: OpenAI 호환(OpenAI·Azure OpenAI·Ollama·vLLM), Google Gemini, Anthropic Claude.
+- **파일·사진 첨부 원천 차단**: 첨부 UI 자체가 없습니다.
+- **전송 전 로컬 DLP**: 금지 키워드 + 정규식 검사 → 매칭 시 **API 호출 없이** 즉시 차단, 경고 표시, 감사 로그 기록(시각·규칙명만).
+- **시스템 프롬프트 강제 고정**: 관리자만 설정, 모든 요청에 자동 포함, 사용자 화면 비노출.
+- **API Key 보호**: Android Keystore(AES/GCM)로 암호화 저장, 사용자 화면에 표시하지 않음.
+
+### 검증된 상태
+- `./gradlew :app:assembleDebug`, `:app:assembleRelease` **빌드 성공** (compileSdk 34 / build-tools 34.0.0).
+- `:app:lintDebug` 오류 0건.
+- `qr-provisioning/generate_qr.py` 실제 실행으로 JSON·QR PNG 생성 및 SHA-256(base64url) 값 검증 완료.
+
+---
+
+## 2. 폴더 구조
+
+```
+streamdeck-kiosk/
+├─ .github/workflows/build-apk.yml      # 푸시하면 APK 자동 빌드(+태그 릴리스)
+├─ app/
+│  ├─ build.gradle.kts
+│  ├─ proguard-rules.pro
+│  └─ src/main/
+│     ├─ AndroidManifest.xml
+│     ├─ java/com/company/streamdeckkiosk/
+│     │  ├─ MainActivity.kt                 # 스트림덱 런처(홈 화면)
+│     │  ├─ AdminActivity.kt                # 관리자 설정(PIN 후 진입)
+│     │  ├─ AiDlpChatActivity.kt            # 내장 AI 채팅(DLP)
+│     │  ├─ KioskApplication.kt
+│     │  ├─ KioskDeviceAdminReceiver.kt     # Device Admin/Device Owner 리시버
+│     │  ├─ GetProvisioningModeActivity.kt  # Android 12+ QR 1단계
+│     │  ├─ AdminPolicyComplianceActivity.kt# Android 12+ QR 2단계(정책 적용)
+│     │  ├─ BootCompletedReceiver.kt
+│     │  ├─ ai/AiClient.kt                  # OpenAI호환·Gemini·Claude 호출
+│     │  ├─ data/KioskConfig.kt             # 설정 모델 + JSON 직렬화
+│     │  ├─ data/KioskPreferences.kt        # SharedPreferences
+│     │  ├─ data/AiSettings.kt              # AI/DLP 설정 모델
+│     │  ├─ data/SecretStore.kt             # Keystore 암호화(API Key)
+│     │  ├─ data/DlpGuard.kt                # DLP 검사 + 감사 로그
+│     │  ├─ data/InstalledApps.kt
+│     │  ├─ policy/KioskPolicyManager.kt    # Device Owner 정책 일괄 제어
+│     │  ├─ service/KioskGuardService.kt    # 플로팅 홈 + 무조작 복귀
+│     │  ├─ ui/TileGridView.kt, ui/PinDialog.kt
+│     │  └─ util/…                          # 앱 실행, 색, 화면 상태, 시스템 UI
+│     └─ res/
+│        ├─ layout/…                        # 메인·관리자·채팅·다이얼로그
+│        ├─ values/…                        # strings(한국어)·colors·dimens·themes
+│        ├─ drawable/, mipmap-anydpi-v26/
+│        └─ xml/device_admin_receiver.xml, network_security_config.xml
+├─ gradlew, gradlew.bat, gradle/wrapper/    # Gradle Wrapper(8.7)
+├─ qr-provisioning/
+│  ├─ generate_qr.py                        # QR 프로비저닝 생성기
+│  ├─ provisioning_template.json            # 프로비저닝 JSON 템플릿
+│  └─ requirements.txt
+└─ README.md
+```
+
+---
+
+## 3. 빌드
+
+### 3-1. Android Studio
+1. Android Studio(최신 Ladybug 이상)에서 이 폴더를 엽니다.
+2. SDK 34가 없으면 안내에 따라 설치합니다(JDK 17 내장).
+3. `Build → Build Bundle(s)/APK(s) → Build APK(s)`.
+
+### 3-2. 명령줄
+```bash
+cd streamdeck-kiosk
+./gradlew :app:assembleDebug
+# 결과: app/build/outputs/apk/debug/app-debug.apk
+```
+
+### 3-3. 서명된 릴리스 APK (권장)
+디버그 APK도 설치는 되지만, 50대 운영에는 릴리스 서명을 권장합니다.
+```bash
+keytool -genkeypair -v -keystore keystore/release.jks -alias kiosk \
+  -keyalg RSA -keysize 2048 -validity 10000 -storepass kiosk1234 -keypass kiosk1234
+export KIOSK_STORE_PASSWORD=kiosk1234 KIOSK_KEY_ALIAS=kiosk KIOSK_KEY_PASSWORD=kiosk1234
+./gradlew :app:assembleRelease
+# 결과: app/build/outputs/apk/release/app-release.apk
+```
+- `keystore/release.jks`가 있을 때만 릴리스 서명이 붙습니다(없으면 unsigned).
+- **서명 키를 잃으면 앱 업데이트가 불가능**합니다. Keystore와 비밀번호를 안전하게 보관하세요(사내 금고/시크릿 매니저).
+
+### 3-4. GitHub Actions로 APK 받기
+1. 이 폴더를 **그대로 저장소 루트**로 GitHub에 올립니다(비공개 저장소 가능).
+2. `main` 푸시 또는 Actions 탭 → `Build Kiosk APK` → `Run workflow`.
+3. Artifacts의 `streamdeck-kiosk-apk`에서 APK를 내려받습니다.
+4. **QR 배급용**: `v1.0.0` 같은 태그를 푸시하면 Release에 APK가 첨부되어 **로그인 없이 다운로드 가능한 URL**이 생깁니다.
+   ```
+   https://github.com/<ORG>/<REPO>/releases/download/v1.0.0/app-debug.apk
+   ```
+   (릴리스 서명을 쓰려면 저장소 Secrets에 `ANDROID_KEYSTORE_BASE64`, `KIOSK_STORE_PASSWORD`, `KIOSK_KEY_ALIAS`, `KIOSK_KEY_PASSWORD` 등록)
+   ```bash
+   base64 -w0 keystore/release.jks   # → ANDROID_KEYSTORE_BASE64 값
+   ```
+
+---
+
+## 4. QR 프로비저닝 (50대 배포의 핵심)
+
+### 4-1. 준비물
+- APK가 올라간 **공개 다운로드 URL** (GitHub Release 자산이 가장 간단. 사내 웹서버도 가능)
+- 태블릿이 접속할 **Wi-Fi SSID/비밀번호** (QR에 넣으면 초기 설정에서 자동 연결)
+- `adb` 불필요
+
+### 4-2. QR 생성
+```bash
+pip install -r qr-provisioning/requirements.txt
+python3 qr-provisioning/generate_qr.py \
+  --apk app/build/outputs/apk/release/app-release.apk \
+  --url "https://github.com/<ORG>/<REPO>/releases/download/v1.0.0/app-release.apk" \
+  --wifi-ssid "OFFICE-5G" --wifi-password "사내와이파이비번" \
+  --out qr-provisioning/output
+```
+생성물:
+- `qr-provisioning/output/provisioning.json` — 실제 QR에 들어가는 JSON
+- `qr-provisioning/output/provisioning-qr.png` — 인쇄/화면 표시용 QR
+
+스크립트가 자동으로 계산하는 값:
+- **SHA-256(base64 URL-safe, 패딩 없음)** — 태블릿이 내려받은 APK 위변조를 검사
+- 관리자 컴포넌트 이름, 시스템 앱 유지(`PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED: true`)
+
+옵션: `--json-only`(QR 없이 JSON만), `--no-provisioning-mode`, `--wifi-hidden`, `--wifi-security NONE|WPA|WEP|EAP`.
+
+### 4-3. 태블릿 세팅 (1대당 약 2~4분)
+1. 태블릿을 **공장 초기화**합니다. (이미 다른 계정/앱이 설정된 기기는 반드시 초기화)
+2. 초기 설정(환영) 화면에서 **같은 지점을 6번 탭** → QR 스캔 모드로 전환됩니다.
+   - 안 되면: 환영 화면 아무 곳이나 6번 탭 → "QR 코드 스캔" 안내가 나옵니다.
+3. 생성한 `provisioning-qr.png`를 스캔합니다.
+4. 자동 진행: Wi-Fi 연결 → APK 다운로드·설치 → **Device Owner 지정** → 정책 적용 → 스트림덱 화면.
+5. 확인: 화면 오른쪽 위 5탭 → PIN `261102` → 맨 위에
+   `기기 관리자(Device Owner): 설정됨` 이 보이면 성공입니다.
+
+> QR 스캔 후 "알 수 없는 오류"가 나오면 ① APK URL이 로그인 없이 열리는지 ② APK를 다시 빌드해 QR을 재생성했는지(체크섬 불일치)를 확인하세요.
+> Android 12 이상에서 진행이 멈추면 `provisioning_template.json`의 `android.app.extra.PROVISIONING_MODE` 항목을 지우고 다시 생성해 보세요(앱이 모드를 직접 반환합니다).
+
+### 4-4. 50대 일괄 배포 절차(권장 순서)
+1. **기준 태블릿 1대**를 QR로 프로비저닝합니다.
+2. 관리자 모드에서 그리드·슬롯·옵션·AI 설정을 모두 마칩니다.
+3. 관리자 설정 → `내보내기` → `streamdeck-kiosk-config-YYYYMMDD-HHmm.json` 저장.
+   - AI API Key까지 함께 배포하려면 내보내기 대화상자의 **"API Key도 함께 내보내기"** 를 켭니다(평문 저장 경고 확인).
+4. 나머지 49대는 **같은 QR**로 프로비저닝합니다(동일 APK → 기본 설정은 2×3 빈 그리드).
+5. 각 기기에서 오른쪽 위 5탭 → PIN → `불러오기` → 3번의 JSON 선택 → `저장하고 키오스크 시작`.
+   - API Key를 빼고 내보냈다면, 각 기기에서 AI Key만 다시 입력하면 됩니다.
+6. 계정 고정이 필요하면 5번(§7) 절차를 기기별로 1회 수행합니다.
+
+> 팁: PIN이 모든 기기에서 같으므로, 태블릿 담당자가 여러 대를 연속으로 세팅할 때 5탭→PIN→불러오기→시작 순서를 그대로 반복하면 됩니다.
+
+---
+
+## 5. 관리자 설정 사용법
+
+| 기능 | 설명 |
+|---|---|
+| 진입 | 메인 화면 **오른쪽 위 모서리 5회 연속 터치**(3초 이내) → PIN `261102` |
+| 그리드 | 행 1~3, 열 1~3 선택 → 칸 수(최대 9) 자동 조정 |
+| 슬롯 | `앱` 버튼 → 목록 첫 항목이 **내장 AI 채팅(DLP)**, 그 아래가 설치된 앱 목록. `이름`(표시 이름), `색상`(14색 팔레트), `비우기` |
+| 옵션 | 부팅 자동 실행 / 무조작 자동 복귀(분) / 플로팅 홈 버튼 / 화면 꺼짐 방지 |
+| 계정 고정 | §7 참고 |
+| AI 채팅 | §6 참고 |
+| PIN 변경 | 숫자 6자리. **분실 시 복구 수단이 없으니** 변경 즉시 기록해 두세요 |
+| 키오스크 시작 | 저장 후 잠금 태스크 재진입 |
+| 일시 종료 | 잠금·정책을 모두 해제하고 **태블릿 설정 화면**을 엽니다(정비/점검용) |
+
+관리자 화면에 들어가면 잠금만 잠시 풀리고(상단바·설정 사용 가능) 정책은 유지됩니다. 화면을 닫고 메인으로 돌아오면 자동으로 다시 잠깁니다.
+
+### 옵션별 유의사항
+- **무조작 자동 복귀**는 안드로이드 정책상 다른 앱 내부의 터치를 직접 셀 수 없어, **"키오스크 화면을 벗어난 뒤 N분"** 기준으로 동작합니다. 공용 단말에서 N분 이상 앱을 쓰면 메인으로 돌아갈 수 있으니 값을 여유 있게(5~10분) 두세요. 백그라운드에서 화면을 띄우려면 **"다른 앱 위에 표시" 권한**이 필요합니다.
+- **플로팅 홈 버튼**도 같은 권한이 필요합니다. 관리자 화면의 안내 버튼으로 권한 화면을 바로 열 수 있습니다.
+- **화면 꺼짐 방지**는 키오스크 화면과 AI 채팅 화면에만 적용됩니다(다른 앱은 그 앱 설정을 따름).
+
+---
+
+## 6. 사내 AI 채팅(DLP) 설정
+
+### 6-1. 타일에 배치
+관리자 설정 → 해당 슬롯 `앱` → 목록 맨 위 **`내장 기능 · 사내 AI 채팅(DLP)`** 선택 → (선택) 이름/색상 지정.
+
+### 6-2. 프로바이더별 설정 예시
+
+| 프로바이더 | Base URL | 모델명 | 비고 |
+|---|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` | `Authorization: Bearer <key>` |
+| Azure OpenAI | `https://<리소스명>.openai.azure.com` | **배포(deployment) 이름** | 자동으로 `/openai/deployments/<모델>/chat/completions?api-version=2024-10-21` 구성, `api-key` 헤더 사용 |
+| Ollama | `http://192.168.0.10:11434/v1` | `llama3.1` | 사내망 HTTP 허용(§10) |
+| vLLM | `http://192.168.0.20:8000/v1` | 서버에 올린 모델명 | OpenAI 호환 |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta` | `gemini-2.0-flash` | `?key=` 방식 |
+| Anthropic Claude | `https://api.anthropic.com/v1` | `claude-3-5-sonnet-latest` | `x-api-key`, `anthropic-version: 2023-06-01` |
+
+- 모델명은 각 프로바이더의 **현재 제공 모델명**으로 맞춰 주세요(모델은 수시로 바뀝니다).
+- `연결 테스트` 버튼으로 실제 호출을 확인할 수 있습니다(테스트 문구도 DLP 검사를 통과해야 전송됩니다).
+
+### 6-3. DLP 규칙
+- **금지 키워드**: 쉼표로 구분. 기본값 `대외비, 기밀, 극비`.
+- **금지 정규식**: 한 줄에 하나, **`이름=패턴`** 형식. 예:
+  ```
+  주민등록번호=\d{6}-?[1-4]\d{6}
+  사내프로젝트=PRJ-\d{4}
+  계좌번호=\d{3}-\d{2,6}-\d{4,6}
+  ```
+  - 잘못된 정규식은 저장이 거부됩니다(오류 안내).
+  - 패턴만 입력하면 이름이 `정규식 1` 처럼 자동 지정됩니다.
+- 기본 정규식 4종(주민등록번호·휴대폰번호·카드번호·사업자등록번호)이 미리 들어 있습니다.
+
+### 6-4. 차단 동작
+1. 사용자가 `보내기`를 누름
+2. 로컬에서 키워드·정규식 검사 → 매칭 시 **API 호출 없이** 입력창을 비우고 경고 표시
+3. `filesDir/dlp_audit.log`에 `시각 · 매칭 규칙명 · 길이` 기록 (내용은 저장하지 않음)
+4. 관리자 설정 → `DLP 차단 기록 보기`에서 최근 30건 확인/삭제
+
+### 6-5. 시스템 프롬프트
+- 관리자 설정의 "시스템 프롬프트"가 **모든 요청에 강제로 포함**됩니다(사용자는 열람·수정 불가).
+- 비워 두면 기본 프롬프트가 사용됩니다(개인정보 재출력 금지, 추측 표시, 대외비 문안 금지 등).
+- 조직 규정(예: "우리 회사 제품 외 타사 비교 금지")을 여기에 넣어 두세요.
+
+### 6-6. API Key 보관
+- Keystore `AES/GCM/NoPadding`으로 암호화하여 SharedPreferences에 저장합니다. 설정 JSON에는 **기본적으로 포함되지 않습니다**.
+- 화면에는 "저장됨/미설정" 상태만 표시되고 키 값은 다시 보여주지 않습니다. 바꿀 때만 새 키를 입력하세요.
+- `API Key 삭제` 버튼으로 즉시 제거할 수 있습니다.
+- Keystore를 쓸 수 없는 예외 기기에서는 앱 전용 저장소에 평문 저장으로 자동 대체됩니다(로그 경고).
+
+---
+
+## 7. 회사 계정 고정 (계정 추가·삭제 차단)
+
+`DISALLOW_MODIFY_ACCOUNTS`를 Device Owner 권한으로 켜고 끕니다. **기본값은 "차단"** 입니다.
+
+### 회사 Google 계정을 새로 로그인해야 할 때
+1. 오른쪽 위 5탭 → PIN → 관리자 설정
+2. **`계정 추가·삭제 차단`** 스위치를 **끔** (즉시 해제됨, 상태 문구로 확인)
+3. 홈으로 나가 `설정 → 계정 → 계정 추가 → Google` 에서 **회사 계정** 로그인
+4. 관리자 설정으로 돌아와 스위치를 **켬**
+5. `저장하고 키오스크 시작`
+
+이후에는
+- 개인 Google/삼성/기타 계정 **추가 불가**
+- 회사 계정 **삭제 불가**(계정 삭제 메뉴 자체가 막힘)
+- 관리자 모드에서 스위치를 끄면 다시 허용됩니다(권한: Device Owner).
+
+> 초기 프로비저닝 단계에서 계정을 넣는 경우, 앱이 아직 정책을 걸기 전이므로 그대로 로그인해도 됩니다. 이미 계정이 세팅된 기기는 옵션을 켜 둔 채로 쓰면 됩니다.
+> `계정 고정`은 **주 사용자 전체**에 적용됩니다. 업무 프로필(Work Profile) 분리 운영이 필요하면 별도 설계가 필요합니다.
+
+---
+
+## 8. 설정 JSON (백업·복제)
+
+### 8-1. 예시
+```json
+{
+  "version": 1,
+  "grid": { "rows": 2, "cols": 3 },
+  "tiles": [
+    { "slot": 0, "type": "app", "package": "com.android.chrome", "label": "인트라넷", "color": "#FF1E6FD9" },
+    { "slot": 1, "type": "ai_chat", "package": "", "label": "AI 챗", "color": "#FF17564A" },
+    { "slot": 4, "type": "app", "package": "com.microsoft.teams", "label": "", "color": "#FF2B3245" }
+  ],
+  "options": {
+    "bootAutostart": true,
+    "idleReturnEnabled": false,
+    "idleReturnMinutes": 3,
+    "floatingHomeEnabled": true,
+    "keepScreenOn": true,
+    "blockAccountChanges": true
+  },
+  "ai": {
+    "provider": "openai",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "systemPrompt": "당신은 사내 업무를 돕는 AI 비서입니다…",
+    "maxTokens": 1024,
+    "temperature": 0.2,
+    "keywords": ["대외비", "기밀", "극비"],
+    "regexes": [
+      { "name": "주민등록번호", "pattern": "\\d{6}-?[1-4]\\d{6}" }
+    ]
+  }
+}
+```
+
+- `type`: `app`(설치 앱) 또는 `ai_chat`(내장 AI 채팅).
+- `slot`: 0부터 시작하는 칸 번호(행 우선: 0,1,2 / 3,4,5 …).
+- `label`이 비면 앱 이름(또는 `사내 AI 채팅`)을 사용합니다.
+- **API Key는 기본적으로 내보내지 않습니다.** 포함해서 내보내면 `ai.apiKey`가 평문으로 들어갑니다(배포 후 파일 삭제 권장).
+- 불러오기에서 `apiKey`가 비어 있으면 **기기에 저장된 기존 키를 유지**합니다.
+- PIN, 감사 로그, 대화 내용은 JSON에 포함되지 않습니다.
+
+---
+
+## 9. 동작 원리와 한계 (운영 전에 꼭 확인)
+
+- **Device Owner + Lock Task**: 잠금 태스크 중에는 홈/최근 앱/상단바/전원 메뉴(Android 9+)가 시스템에서 차단됩니다. Device Owner가 아니면 이 잠금은 동작하지 않습니다(일반 APK 설치 시 런처+전체화면 수준).
+- **홈 앱 고정**: 정책 적용 시 이 앱을 영구 기본 홈으로 지정합니다. 부팅 후 시스템이 자동으로 이 앱을 띄웁니다.
+- **강제 종료·삭제**: `DISALLOW_APPS_CONTROL`/`DISALLOW_UNINSTALL_APPS`로 설정에서 앱 제어를 막습니다. 배터리 방전·강제 재부팅 후에도 부팅 리시버와 홈 고정으로 자동 복귀합니다.
+- **여전히 막을 수 없는 것**(OS 정책 한계):
+  - 복구 모드(Recovery)에서의 공장 초기화
+  - USB 디버깅(개발자 옵션) 활성화 — 필요 시 `DISALLOW_DEBUGGING_FEATURES`를 정책에 추가로 넣을 수 있습니다
+  - 기기 강제 종료(전원 버튼을 10초 이상 누르기, 배터리 분리) — 다시 켜면 부팅 후 자동 복귀합니다
+  - 제조사별 커스텀 단축키/제스처
+- **전원 메뉴**: `LOCK_TASK_FEATURE_NONE`으로 잠금 태스크 중 전원 메뉴(길게 눌러 나오는 메뉴)·키가드까지 막힙니다. 기기가 멈추면 하드 리부트(전원 10초)로만 재시작할 수 있습니다.
+- **잠금 해제(키가드) 없음**: 잠금 태스크 중에는 잠금 화면이 뜨지 않습니다. 화면이 꺼지지 않도록 `화면 꺼짐 방지` 옵션을 켜 두는 것을 권장합니다.
+- **Device Owner 해제**: 일반 설정에서 해제할 수 없습니다(의도된 동작). 해제·재배포는 공장 초기화 후 QR 재프로비저닝으로 진행합니다.
+- **화면 회전**: `fullSensor`라 가로/세로 모두 지원하며, 회전 시 액티비티를 재생성하지 않고 그리드를 다시 계산합니다.
+- **네트워크**: AI 호출을 위해 `INTERNET` 권한과 `network_security_config`(사내 HTTP 허용)를 사용합니다. 외부 SaaS는 HTTPS로 통신합니다.
+
+---
+
+## 10. 트러블슈팅
+
+| 증상 | 확인 |
+|---|---|
+| QR 스캔 후 "알 수 없는 오류" | APK URL이 로그인 없이 열리는지, QR을 **현재 APK로 다시 생성**했는지(체크섬 불일치), URL이 https인지 |
+| 프로비저닝은 됐는데 키오스크가 안 뜸 | 관리자 화면에서 Device Owner 표시 확인, 홈 앱 고정 여부, 배터리 최적화 예외 |
+| 타일을 눌러도 앱이 안 열림 | 앱이 실제 설치되어 있는지, 관리자에서 앱을 다시 선택(잠금 태스크 허용 목록 자동 갱신) |
+| 상단바가 내려감 / 홈으로 나감 | Device Owner가 아님 → QR 프로비저닝 필요 |
+| 플로팅 버튼이 안 보임 | "다른 앱 위에 표시" 권한 미허용, 알림 권한(Android 13+) 확인 |
+| AI "연결 실패" | Base URL/모델명/키 확인, 사내 방화벽 아웃바운드 443, HTTP 엔드포인트면 §9 네트워크 설정 확인 |
+| AI가 계속 차단됨 | 키워드(기본 `대외비/기밀/극비`)·정규식 확인, `DLP 차단 기록 보기`로 규칙명 확인 |
+| JSON 불러오기 실패 | `version`, `grid`, `tiles` 형식 확인(§8), 파일이 UTF-8 JSON인지 |
+| PIN을 잊음 | 앱 데이터 초기화 필요 → Device Owner 기기는 공장 초기화 후 재프로비저닝. **변경 즉시 기록 필수** |
+
+---
+
+## 11. 보안 체크리스트
+
+- [ ] 초기 PIN `261102`를 **배포 전에 변경**하고, 기록을 사내 금고에 보관
+- [ ] 릴리스 Keystore와 비밀번호 백업(분실 시 업데이트 불가)
+- [ ] AI API Key는 **JSON에 넣지 않고** 기기에서 직접 입력(불가피하면 배포 후 JSON 삭제)
+- [ ] `API Key도 함께 내보내기` 파일은 암호화 보관, 전송 금지
+- [ ] 사내 AI 엔드포인트는 가능하면 HTTPS 사용
+- [ ] 시스템 프롬프트·DLP 규칙을 조직 규정에 맞게 검토(개인정보, 대외비, 사내 코드명)
+- [ ] `DLP 차단 기록`을 주기적으로 점검(반복 차단은 교육/규칙 조정 신호)
+- [ ] 관리자 계정 고정(`blockAccountChanges`)을 초기 로그인 후 **켜 두기**
+- [ ] 분기별 1회, 1대를 샘플로 잠금 해제 시도(홈·상단바·설정·강제종료) 점검
+
+---
+
+## 12. 자주 쓰는 명령
+
+```bash
+# 디버그 빌드
+./gradlew :app:assembleDebug
+
+# 릴리스 빌드(keystore/release.jks 필요)
+./gradlew :app:assembleRelease
+
+# 코드 검사
+./gradlew :app:lintDebug
+
+# QR 생성 (Wi-Fi 포함)
+python3 qr-provisioning/generate_qr.py --apk app/build/outputs/apk/release/app-release.apk \
+  --url "https://example.com/apk/app-release.apk" \
+  --wifi-ssid "OFFICE-5G" --wifi-password "********" --out qr-provisioning/output
+
+# APK 체크섬만 확인
+python3 - <<'PY'
+import base64,hashlib
+print(base64.urlsafe_b64encode(hashlib.sha256(open('app/build/outputs/apk/debug/app-debug.apk','rb').read()).digest()).decode().rstrip('='))
+PY
+```
