@@ -1,0 +1,580 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/kiosk_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_title"
+            android:textColor="@color/kiosk_text"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/statusText"
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            tools:text="기기 관리자(Device Owner): 설정됨" />
+
+        <!-- 그리드 레이아웃 -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_grid_title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AdminBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/admin_rows" />
+
+            <Spinner
+                android:id="@+id/rowsSpinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1" />
+
+            <TextView
+                style="@style/AdminBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/admin_cols" />
+
+            <Spinner
+                android:id="@+id/colsSpinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/gridSummary"
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            tools:text="2행 × 3열 · 6칸" />
+
+        <!-- 슬롯 설정 -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_slots_title" />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_slots_hint" />
+
+        <LinearLayout
+            android:id="@+id/slotContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical" />
+
+        <!-- 키오스크 옵션 -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_options_title" />
+
+        <Switch
+            android:id="@+id/bootSwitch"
+            style="@style/AdminSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_option_boot" />
+
+        <Switch
+            android:id="@+id/idleSwitch"
+            style="@style/AdminSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_option_idle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AdminBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/admin_option_idle_minutes" />
+
+            <EditText
+                android:id="@+id/idleMinutesEdit"
+                android:layout_width="78dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:autofillHints=""
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="3"
+                android:textColor="@color/kiosk_text"
+                android:textSize="15sp"
+                tools:ignore="LabelFor,textFields" />
+        </LinearLayout>
+
+        <Switch
+            android:id="@+id/floatingSwitch"
+            style="@style/AdminSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_option_floating" />
+
+        <Button
+            android:id="@+id/overlayPermissionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/admin_overlay_missing"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/keepScreenSwitch"
+            style="@style/AdminSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_option_keep_screen_on" />
+
+        <!-- 계정 고정 -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_accounts_title" />
+
+        <Switch
+            android:id="@+id/accountSwitch"
+            style="@style/AdminSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_option_block_accounts" />
+
+        <TextView
+            android:id="@+id/accountStateText"
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            tools:text="현재 계정 추가·삭제가 차단되어 있습니다." />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/admin_block_accounts_hint" />
+
+        <!-- AI 채팅(DLP) -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_ai_title" />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_ai_hint" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AdminBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/admin_ai_profiles" />
+
+            <Spinner
+                android:id="@+id/aiProfileSpinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/aiAddProfileButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_ai_profile_add"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/aiDeleteProfileButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_ai_profile_delete"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/aiNameEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints=""
+            android:hint="@string/admin_ai_profile_name_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="14sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AdminBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/admin_ai_provider" />
+
+            <Spinner
+                android:id="@+id/aiProviderSpinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/aiBaseUrlEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints=""
+            android:hint="@string/admin_ai_base_url_hint"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="14sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <EditText
+            android:id="@+id/aiModelEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints=""
+            android:hint="@string/admin_ai_model_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="14sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <EditText
+            android:id="@+id/aiApiKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints=""
+            android:hint="@string/admin_ai_api_key_hint"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="14sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/admin_ai_system_prompt" />
+
+        <EditText
+            android:id="@+id/aiSystemPromptEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:autofillHints=""
+            android:gravity="top|start"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:minLines="4"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="14sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AdminBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/admin_ai_max_tokens" />
+
+            <Spinner
+                android:id="@+id/aiMaxTokensSpinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <Switch
+            android:id="@+id/aiWebSearchSwitch"
+            style="@style/AdminSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_ai_web_search" />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/admin_ai_keywords" />
+
+        <EditText
+            android:id="@+id/aiKeywordsEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:autofillHints=""
+            android:hint="@string/admin_ai_keywords_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="14sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/admin_ai_regex" />
+
+        <EditText
+            android:id="@+id/aiRegexEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:autofillHints=""
+            android:gravity="top|start"
+            android:hint="@string/admin_ai_regex_hint"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="3"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="13sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/aiSaveButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_ai_save" />
+
+            <Button
+                android:id="@+id/aiTestButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_ai_test" />
+
+            <Button
+                android:id="@+id/aiClearKeyButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_ai_clear_key" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/admin_ai_dlp_common" />
+
+        <Button
+            android:id="@+id/auditLogButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/admin_ai_audit_log" />
+
+        <TextView
+            android:id="@+id/aiStatusText"
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/kiosk_accent"
+            tools:text="연결 성공" />
+
+        <!-- 관리자 PIN -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_pin_title" />
+
+        <EditText
+            android:id="@+id/newPinEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints=""
+            android:hint="@string/admin_pin_hint"
+            android:importantForAutofill="no"
+            android:inputType="numberPassword"
+            android:maxLength="6"
+            android:textColor="@color/kiosk_text"
+            android:textColorHint="@color/kiosk_text_dim"
+            android:textSize="15sp"
+            tools:ignore="LabelFor,textFields" />
+
+        <Button
+            android:id="@+id/savePinButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/admin_pin_save" />
+
+        <!-- 내보내기 / 불러오기 -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_backup_title" />
+
+        <TextView
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_backup_hint" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/exportButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_export" />
+
+            <Button
+                android:id="@+id/importButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/admin_import" />
+        </LinearLayout>
+
+        <!-- 키오스크 제어 -->
+        <TextView
+            style="@style/AdminSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_kiosk_title" />
+
+        <Button
+            android:id="@+id/resumeKioskButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/admin_resume_kiosk" />
+
+        <Button
+            android:id="@+id/releaseKioskButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/admin_release_kiosk" />
+
+        <TextView
+            android:id="@+id/messageText"
+            style="@style/AdminBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textColor="@color/kiosk_accent"
+            tools:text="설정을 내보냈습니다." />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="32dp" />
+    </LinearLayout>
+</ScrollView>
