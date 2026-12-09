@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kdind Kiosk</string>
+    <string name="device_admin_label">Kdind Kiosk 관리자</string>
+    <string name="device_admin_description">태블릿을 사내 키오스크 모드로 고정하고 허용된 앱만 실행합니다.</string>
+
+    <!-- 공통 -->
+    <string name="action_confirm">확인</string>
+    <string name="action_cancel">취소</string>
+
+    <!-- 키오스크 메인 -->
+    <string name="main_empty_hint">관리자 설정에서 버튼을 등록하세요.\n화면 오른쪽 위 모서리를 5번 두드린 뒤 PIN을 입력하면 관리자 설정이 열립니다.</string>
+    <string name="main_tile_empty">비어 있음</string>
+    <string name="main_tile_empty_toast">관리자 설정에서 이 칸에 앱을 지정하세요.</string>
+    <string name="main_launch_failed">%1$s 앱을 실행할 수 없습니다.</string>
+    <string name="main_suspended_banner">키오스크 일시 종료 상태입니다.\n아래 버튼으로 설정 앱을 열거나 키오스크를 다시 시작할 수 있습니다.</string>
+    <string name="main_open_settings">설정 앱 열기</string>
+    <string name="main_resume_kiosk">키오스크 다시 시작</string>
+    <string name="main_open_settings_failed">설정 앱을 열 수 없습니다.</string>
+
+    <!-- PIN -->
+    <string name="pin_dialog_title">관리자 인증</string>
+    <string name="pin_dialog_message">관리자 PIN 6자리를 입력하세요.</string>
+    <string name="pin_dialog_hint">PIN</string>
+    <string name="pin_dialog_error">PIN이 올바르지 않습니다.</string>
+
+    <!-- 관리자: 그리드 -->
+    <string name="admin_title">관리자 설정</string>
+    <string name="admin_grid_title">그리드 레이아웃</string>
+    <string name="admin_rows">행</string>
+    <string name="admin_cols">열</string>
+    <string name="admin_grid_summary">%1$d행 × %2$d열 · %3$d칸</string>
+
+    <!-- 관리자: 슬롯 -->
+    <string name="admin_slots_title">버튼(슬롯) 설정</string>
+    <string name="admin_slots_hint">칸마다 실행할 앱 또는 내장 AI 채팅을 지정하고, 이름과 배경색을 바꿀 수 있습니다. 비워 둔 칸은 화면에서 흐리게 보입니다.</string>
+    <string name="admin_slot_pick_app">앱</string>
+    <string name="admin_slot_label">이름</string>
+    <string name="admin_slot_color">색상</string>
+    <string name="admin_slot_clear">비우기</string>
+    <string name="admin_slot_empty_title">지정된 앱 없음</string>
+    <string name="admin_slot_empty_subtitle">‘앱’ 버튼으로 실행할 앱을 고르세요</string>
+    <string name="admin_slot_builtin_ai">내장 기능 · 사내 AI 채팅(DLP)</string>
+    <string name="admin_pick_app">실행할 항목 선택</string>
+    <string name="admin_pick_builtin_ai">내장 기능 · 사내 AI 채팅(DLP)</string>
+    <string name="admin_pick_ai_profile">내장 AI · %1$s</string>
+    <string name="admin_slot_ai_profile">내장 AI · %1$s</string>
+    <string name="admin_edit_label">버튼 이름</string>
+    <string name="admin_label_hint">비우면 앱 이름을 사용합니다</string>
+    <string name="admin_pick_color">버튼 배경색</string>
+    <string name="admin_apps_loading">설치된 앱 목록을 불러오는 중입니다…</string>
+    <string name="admin_saved">저장했습니다.</string>
+
+    <!-- 관리자: 옵션 -->
+    <string name="admin_options_title">키오스크 옵션</string>
+    <string name="admin_option_boot">부팅 시 키오스크 자동 실행</string>
+    <string name="admin_option_idle">무조작 시 키오스크 화면으로 자동 복귀</string>
+    <string name="admin_option_idle_minutes">복귀까지 (분)</string>
+    <string name="admin_option_floating">허용 앱 위에 플로팅 홈 버튼 표시</string>
+    <string name="admin_option_keep_screen_on">화면 꺼짐 방지</string>
+    <string name="admin_overlay_permission">‘다른 앱 위에 표시’ 권한 허용</string>
+    <string name="admin_overlay_granted">‘다른 앱 위에 표시’ 권한: 허용됨</string>
+    <string name="admin_overlay_missing">‘다른 앱 위에 표시’ 권한: 필요 (눌러서 허용)</string>
+    <string name="admin_overlay_failed">권한 설정 화면을 열 수 없습니다. 설정 → 앱 → 특수 권한에서 허용해 주세요.</string>
+
+    <!-- 관리자: 계정 고정 -->
+    <string name="admin_accounts_title">계정 고정</string>
+    <string name="admin_option_block_accounts">계정 추가·삭제 차단 (회사 계정 고정)</string>
+    <string name="admin_block_accounts_hint">켜면 태블릿에서 계정 추가와 계정 삭제가 모두 막힙니다. 회사 Google 계정을 새로 로그인해야 할 때만 이 옵션을 잠시 끄고, 로그인이 끝나면 다시 켜 주세요. 설정은 즉시 기기에 적용됩니다.</string>
+    <string name="admin_account_state_on">현재 계정 추가·삭제가 차단되어 있습니다. (개인 계정 추가, 회사 계정 삭제 불가)</string>
+    <string name="admin_account_state_off">현재 계정 변경이 허용되어 있습니다. 초기 로그인 후 다시 켜 두세요.</string>
+    <string name="admin_account_state_pending">Device Owner가 아니어서 아직 적용되지 않았습니다. QR 프로비저닝 후 자동 적용됩니다.</string>
+    <string name="admin_accounts_blocked">계정 추가·삭제를 차단했습니다.</string>
+    <string name="admin_accounts_unblocked">계정 추가·삭제 차단을 해제했습니다. 로그인 후 다시 켜 주세요.</string>
+
+    <!-- 관리자: AI DLP -->
+    <string name="admin_ai_title">사내 AI 채팅 (DLP)</string>
+    <string name="admin_ai_hint">AI 프로필을 여러 개 만들고, 슬롯(버튼)에는 원하는 프로필을 각각 배정할 수 있습니다. API Key는 프로필마다 암호화되어 저장되며 사용자 화면에는 표시되지 않습니다.</string>
+    <string name="admin_ai_profiles">AI 프로필</string>
+    <string name="admin_ai_profile_add">프로필 추가</string>
+    <string name="admin_ai_profile_delete">프로필 삭제</string>
+    <string name="admin_ai_profile_name_hint">프로필 이름 (버튼에 표시될 이름)</string>
+    <string name="admin_ai_profile_default_name">새 AI 프로필 %1$d</string>
+    <string name="admin_ai_profile_added">AI 프로필을 추가했습니다.</string>
+    <string name="admin_ai_profile_deleted">AI 프로필을 삭제했습니다.</string>
+    <string name="admin_ai_profile_delete_title">AI 프로필 삭제</string>
+    <string name="admin_ai_profile_delete_message">%1$s 프로필을 삭제할까요?\n이 프로필로 연결된 버튼은 첫 번째 프로필을 사용하게 됩니다.</string>
+    <string name="admin_ai_profile_last">AI 프로필은 최소 1개가 필요합니다.</string>
+    <string name="admin_ai_dlp_common">금지 키워드·정규식(DLP)은 사내 공통 정책으로, 모든 AI 프로필에 똑같이 적용됩니다.</string>
+    <string name="admin_ai_provider">프로바이더</string>
+    <string name="admin_ai_base_url_hint">Base URL (예: https://api.openai.com/v1)</string>
+    <string name="admin_ai_model_hint">모델명 (예: gpt-4o-mini)</string>
+    <string name="admin_ai_api_key_hint">API Key (저장된 키가 있으면 비워 두세요)</string>
+    <string name="admin_ai_api_key_saved">API Key 저장됨 · 바꿀 때만 새로 입력</string>
+    <string name="admin_ai_system_prompt">시스템 프롬프트 (모든 요청에 강제 포함 · 사용자에게 비노출)</string>
+    <string name="admin_ai_max_tokens">답변 길이 상한</string>
+    <string name="admin_ai_max_tokens_512">짧게 (512 토큰)</string>
+    <string name="admin_ai_max_tokens_1024">기본 (1024 토큰)</string>
+    <string name="admin_ai_max_tokens_2048">길게 (2048 토큰)</string>
+    <string name="admin_ai_max_tokens_4096">아주 길게 (4096 토큰)</string>
+    <string name="admin_ai_web_search">실시간 웹 검색 사용 (Claude · Gemini)</string>
+    <string name="admin_ai_allow_attachments">사내 AI 파일·이미지 첨부 허용</string>
+    <string name="admin_ai_allow_attachments_hint">켜면 사용자가 사내 AI 채팅에 이미지·텍스트·PDF(최대 4MB)를 첨부할 수 있습니다. 텍스트 파일은 전송 전 DLP 검사를 거치지만, 이미지·PDF는 로컬 내용 검사가 불가능합니다. 기본은 차단입니다.</string>
+    <string name="admin_ai_attachments_on">파일·이미지 첨부를 허용했습니다.</string>
+    <string name="admin_ai_attachments_off">파일·이미지 첨부를 차단했습니다.</string>
+    <string name="admin_ai_keywords">금지 키워드 (쉼표로 구분)</string>
+    <string name="admin_ai_keywords_hint">예: 대외비, 기밀, 프로젝트명</string>
+    <string name="admin_ai_regex">금지 정규식 (한 줄에 하나 · 이름=패턴)</string>
+    <string name="admin_ai_regex_hint">주민등록번호=\\d{6}-?[1-4]\\d{6}\n사내코드명=PRJ-\\d{4}</string>
+    <string name="admin_ai_regex_unnamed">정규식 %1$d</string>
+    <string name="admin_ai_regex_invalid">정규식 형식이 올바르지 않습니다. ‘이름=패턴’ 형태로 한 줄에 하나씩 입력해 주세요.</string>
+    <string name="admin_ai_model_required">모델명을 입력해 주세요.</string>
+    <string name="admin_ai_save">AI 설정 저장</string>
+    <string name="admin_ai_saved">AI 설정을 저장했습니다.</string>
+    <string name="admin_ai_test">연결 테스트</string>
+    <string name="admin_ai_clear_key">API Key 삭제</string>
+    <string name="admin_ai_testing">연결을 확인하는 중입니다…</string>
+    <string name="admin_ai_test_message">연결 확인용 짧은 인사말을 한 문장으로 보내 주세요.</string>
+    <string name="admin_ai_test_ok">연결 성공 · %1$s</string>
+    <string name="admin_ai_test_fail">연결 실패 · %1$s</string>
+    <string name="admin_ai_key_required">API Key를 먼저 입력해 주세요.</string>
+    <string name="admin_ai_key_cleared">저장된 API Key를 삭제했습니다.</string>
+    <string name="admin_ai_audit_log">DLP 차단 기록 보기</string>
+    <string name="admin_ai_audit_empty">차단 기록이 없습니다.</string>
+    <string name="admin_ai_audit_clear">기록 지우기</string>
+    <string name="admin_ai_audit_cleared">차단 기록을 지웠습니다.</string>
+
+    <!-- 관리자: DLP 차단 알림 메일 -->
+    <string name="admin_alert_title">DLP 차단 알림 메일</string>
+    <string name="admin_alert_hint">AI 채팅에서 금지 정보 전송이 차단되면 사내 SMTP 메일로 알립니다. 서버 주소·주소 값은 앱에 저장하지 않고 이 화면과 QR 프로비저닝으로만 넣습니다.</string>
+    <string name="admin_alert_device_label_hint">태블릿 식별명 (예: 3층 회의실 A)</string>
+    <string name="admin_alert_enable">DLP 차단 시 메일 알림 보내기</string>
+    <string name="admin_alert_smtp_host_hint">SMTP 서버 주소 (예: mail.example.com)</string>
+    <string name="admin_alert_smtp_port">SMTP 포트</string>
+    <string name="admin_alert_smtp_from_hint">보내는 사람 주소</string>
+    <string name="admin_alert_smtp_to_hint">받는 사람 주소 (쉼표로 여러 명)</string>
+    <string name="admin_alert_include_prompt">차단된 질문 일부도 메일에 담기</string>
+    <string name="admin_alert_include_prompt_hint">켜면 차단된 질문의 앞부분(최대 200자)이 메일 본문에 함께 들어갑니다. 기본은 꺼짐(규칙명·기기 정보만 발송)입니다.</string>
+    <string name="admin_alert_test">테스트 메일 발송</string>
+    <string name="admin_alert_testing">테스트 메일을 보내는 중입니다…</string>
+    <string name="admin_alert_test_title">테스트 메일 발송 결과</string>
+    <string name="admin_alert_test_missing">SMTP 서버·보내는 사람·받는 사람 주소를 모두 입력해 주세요.</string>
+    <string name="admin_alert_saved">DLP 알림 설정을 저장했습니다.</string>
+    <string name="admin_alert_test_alert_provider">테스트</string>
+    <string name="admin_alert_rules_test">테스트 발송</string>
+
+    <!-- 관리자: 자동 업데이트 -->
+    <string name="admin_update_title">자동 업데이트</string>
+    <string name="admin_update_hint">버전 파일(version.json)을 확인해 더 높은 버전이 있으면 APK를 내려받아 확인창 없이 설치합니다. 앱을 켤 때 6시간에 한 번만 확인합니다.</string>
+    <string name="admin_update_enable">자동 업데이트 사용</string>
+    <string name="admin_update_url_hint">version.json 주소</string>
+    <string name="admin_update_check_now">지금 업데이트 확인</string>
+    <string name="admin_update_checking">업데이트를 확인하는 중입니다…</string>
+    <string name="admin_update_title_dialog">업데이트 확인</string>
+    <string name="admin_update_install_title">새 버전 설치</string>
+    <string name="admin_update_install_message">%1$s (versionCode %2$d)을 지금 내려받아 설치할까요?\n설치가 끝나면 앱이 다시 시작됩니다.</string>
+    <string name="admin_update_install_started">설치를 시작했습니다. 잠시 후 앱이 다시 시작됩니다.</string>
+    <string name="admin_update_install_blocked">Device Owner가 아니어서 무인 설치를 할 수 없습니다. QR 프로비저닝된 기기에서만 자동 설치됩니다.</string>
+    <string name="admin_update_owner_required">지금 업데이트를 설치하려면 Device Owner여야 합니다.</string>
+
+    <!-- 관리자: PIN / 백업 / 제어 -->
+    <string name="admin_pin_title">관리자 PIN 변경</string>
+    <string name="admin_pin_hint">새 6자리 PIN</string>
+    <string name="admin_pin_save">PIN 변경</string>
+    <string name="admin_pin_invalid">PIN은 숫자 6자리로 입력하세요.</string>
+    <string name="admin_pin_saved">PIN을 변경했습니다.</string>
+
+    <string name="admin_backup_title">설정 내보내기 / 불러오기</string>
+    <string name="admin_backup_hint">JSON 파일 하나로 다른 태블릿에 같은 설정을 그대로 적용할 수 있습니다. 관리자 PIN은 포함되지 않습니다.</string>
+    <string name="admin_export">내보내기</string>
+    <string name="admin_import">불러오기</string>
+    <string name="admin_export_done">설정을 내보냈습니다.</string>
+    <string name="admin_export_failed">내보내기에 실패했습니다.</string>
+    <string name="admin_import_done">설정을 불러왔습니다. (%1$d행 × %2$d열)</string>
+    <string name="admin_import_failed">설정 파일을 읽을 수 없습니다.</string>
+    <string name="admin_export_include_key">API Key도 함께 내보내기</string>
+    <string name="admin_export_include_key_warning">⚠ 켜면 AI API Key가 파일에 평문으로 저장됩니다. 파일을 안전하게 보관하고, 배포 후에는 지워 주세요.</string>
+
+    <string name="admin_kiosk_title">키오스크 제어</string>
+    <string name="admin_resume_kiosk">저장하고 키오스크 시작</string>
+    <string name="admin_release_kiosk">키오스크 일시 종료</string>
+    <string name="admin_release_confirm_title">키오스크 일시 종료</string>
+    <string name="admin_release_confirm_message">잠금과 정책을 모두 풀고 설정 화면으로 이동합니다. 다시 잠그려면 이 앱을 실행해 ‘저장하고 키오스크 시작’을 누르세요.</string>
+
+    <!-- 키오스크 진단 / 와이파이 설정 -->
+    <string name="admin_diagnose_button">키오스크 진단 / 와이파이 설정</string>
+    <string name="admin_diagnose_title">키오스크 진단</string>
+    <string name="admin_diagnose_hint">본문을 길게 누르면 복사할 수 있습니다. 일시 종료 뒤에도 홈·설정이 열리지 않으면 [정책 해제 재시도]를 실행해 실패한 단계를 확인하세요.</string>
+    <string name="admin_diagnose_retry">정책 해제 재시도</string>
+    <string name="admin_diagnose_wifi">와이파이 설정 열기</string>
+    <string name="admin_diagnose_settings">설정 앱 열기</string>
+    <string name="admin_diagnose_close">닫기</string>
+    <string name="admin_diagnose_release_title">정책 해제 결과</string>
+    <string name="admin_settings_open_failed">설정 화면을 열 수 없습니다 (%1$s)\n%2$s</string>
+    <string name="admin_status_format">%1$s\n버전 %2$s · Android %3$s</string>
+    <string name="admin_owner_yes">기기 관리자(Device Owner): 설정됨</string>
+    <string name="admin_owner_no">기기 관리자(Device Owner): 아님 — QR 프로비저닝이 필요합니다</string>
+
+    <!-- 프로비저닝 -->
+    <string name="compliance_text">기기 설정을 적용하는 중입니다…</string>
+
+    <!-- AI 채팅 -->
+    <string name="ai_chat_title">사내 AI 채팅</string>
+    <string name="ai_provider_openai">OpenAI 호환</string>
+    <string name="ai_provider_gemini">Google Gemini</string>
+    <string name="ai_provider_claude">Anthropic Claude</string>
+    <string name="ai_header_format">%1$s · %2$s · %3$s</string>
+    <string name="ai_key_ready">연결됨</string>
+    <string name="ai_key_missing">API Key 미설정</string>
+    <string name="ai_role_user">나</string>
+    <string name="ai_role_assistant">AI</string>
+    <string name="ai_role_notice">안내</string>
+    <string name="ai_intro">코리아디펜스인더스트리 AI 비서입니다. 파일·사진 첨부는 지원하지 않으며, 보내기 전에 금지 키워드와 정규식으로 자동 검사합니다. 질문 시 보안에 유의하여 주십시오.</string>
+    <string name="ai_intro_attachments">코리아디펜스인더스트리 AI 비서입니다. 이미지·텍스트·PDF 첨부(최대 4MB)가 가능하며, 보내기 전에 금지 키워드와 정규식으로 자동 검사합니다. 이미지·PDF는 로컬 검사가 불가능합니다. 질문 시 보안에 유의하여 주십시오.</string>
+    <string name="ai_no_key">AI 연결이 아직 설정되지 않았습니다. 관리자에게 API Key 설정을 요청하세요.</string>
+    <string name="ai_dlp_blocked">전송 차단 · 민감정보가 감지되어 API로 보내지 않았습니다.\n감지 규칙: %1$s\n내용을 지우고 다시 작성해 주세요.</string>
+    <string name="ai_error_format">응답을 받지 못했습니다.\n%1$s</string>
+    <string name="ai_generating">응답 생성 중…</string>
+    <string name="ai_new_chat">새 대화</string>
+    <string name="ai_close">닫기</string>
+    <string name="ai_send">보내기</string>
+    <string name="ai_input_hint">메시지를 입력하세요 (파일 첨부 불가)</string>
+    <string name="ai_input_hint_attachments">메시지를 입력하세요 (+ 로 파일 첨부)</string>
+    <string name="ai_dlp_notice">DLP: 파일·사진 첨부 차단 · 전송 전 키워드/정규식 검사</string>
+    <string name="ai_dlp_notice_attachments">DLP: 키워드/정규식 전송 전 검사 · 이미지·PDF는 로컬 검사 불가</string>
+    <string name="ai_attach_button">+</string>
+    <string name="ai_attach_ready">첨부: %1$s (%2$s) · 전송을 눌러 보내기 (눌러서 취소)</string>
+    <string name="ai_attach_question">첨부한 파일의 내용을 정리해 주세요.</string>
+    <string name="ai_attach_too_large">첨부는 %1$s까지 가능합니다.</string>
+    <string name="ai_attach_unsupported">이미지·텍스트·PDF 파일만 첨부할 수 있습니다.</string>
+    <string name="ai_attach_failed">파일을 읽을 수 없습니다.</string>
+    <string name="ai_attach_remove">첨부 취소</string>
+    <string name="ai_attach_notice">이미지·PDF 첨부는 로컬 DLP 검사가 불가능합니다. 사내 자료 업로드 여부를 확인하세요.</string>
+    <string name="ai_user_attachment_line">[첨부] %1$s</string>
+    <string name="ai_attach_dlp_blocked">전송 차단 · 첨부 파일에서 민감정보가 감지되어 API로 보내지 않았습니다.\n감지 규칙: %1$s</string>
+
+    <!-- 키오스크 보조 서비스 -->
+    <string name="guard_notification_title">키오스크 보조 서비스 실행 중</string>
+    <string name="guard_notification_text">플로팅 홈 버튼과 무조작 자동 복귀가 동작합니다.</string>
+    <string name="guard_channel_name">키오스크 보조 서비스</string>
+    <string name="guard_channel_description">플로팅 홈 버튼과 무조작 자동 복귀를 위한 상시 알림입니다.</string>
+    <string name="guard_floating_home_description">키오스크 화면으로 돌아가기</string>
+</resources>
